@@ -29,8 +29,8 @@ A dreamy personal budgeting app for tracking spending, planning your months and 
 | [Vite](https://vite.dev)                     | 8.3                    |
 | [Tailwind CSS](https://tailwindcss.com)      | 4.3                    |
 | [Supabase](https://supabase.com)             | supabase-js 2.120      |
-| [Adobe Creative Suite]                       | Photoshop, Illustrator |
-| [Blender]                                    | 5.2                    |
+| Adobe Creative Suite                         | Photoshop, Illustrator |
+| Blender                                      | 5.2                    |
 
 ## Run it locally
 
