@@ -4,6 +4,10 @@
    Holds the budget that is open right now and saves it to
    localStorage every time it changes.
 
+   When signed in (see AccountContext), the "user" budget is the
+   account's budget instead: it is handed to the account state,
+   which keeps a local copy and syncs it to the cloud.
+
    Any component can use it:
      const { budget, updateBudget } = useBudget();
 
@@ -13,11 +17,12 @@
      updateBudget((draft) => { draft.settings.currency = "EUR"; });
    ========================================================= */
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { STORAGE_KEYS } from "../config/defaults";
 import { createFreshBudget } from "../lib/budget";
 import { loadBudget, readStorage, saveBudget, writeStorage } from "../lib/storage";
 import type { Budget, Category, Profile } from "../types";
+import { useAccount } from "./AccountContext";
 
 interface BudgetContextValue {
   /** 'example', 'user', or null when the welcome page is showing */
@@ -39,15 +44,36 @@ function readLastProfile(): Profile | null {
 }
 
 export function BudgetProvider({ children }: { children: ReactNode }) {
+  const account = useAccount();
+
+  /** Signed in → the account's budget. Guest → the one in starryBudget.user */
+  function loadUserBudget(): Budget {
+    return (account.ready && account.getAccountBudget()) || loadBudget("user");
+  }
+
   const [profile, setProfile] = useState<Profile | null>(readLastProfile);
-  const [budget, setBudget] = useState<Budget | null>(() =>
-    profile ? loadBudget(profile) : null,
-  );
+  const [budget, setBudget] = useState<Budget | null>(() => {
+    if (profile === "user") return loadUserBudget();
+    return profile ? loadBudget(profile) : null;
+  });
 
   // Save whenever the budget changes
   useEffect(() => {
-    if (profile && budget) saveBudget(profile, budget);
+    if (!profile || !budget) return;
+    if (profile === "user" && account.ready) account.saveAccountBudget(budget); // signed in
+    else saveBudget(profile, budget); // guest (exactly as before)
   }, [profile, budget]);
+
+  // The account's budget was swapped (signed in, newer data from another
+  // device, or signed out): show the new one if "user" is open
+  const lastRevision = useRef(account.revision);
+  useEffect(() => {
+    if (account.revision === lastRevision.current) return;
+    lastRevision.current = account.revision;
+    if (profile !== "user") return;
+    if (account.ready) setBudget(account.getAccountBudget());
+    else showWelcome(); // signed out: back to the welcome page as a guest
+  }, [account.revision]);
 
   function updateBudget(change: (draft: Budget) => void) {
     setBudget((current) => {
@@ -62,7 +88,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   function enterProfile(newProfile: Profile) {
     writeStorage(STORAGE_KEYS.activeProfile, newProfile);
     setProfile(newProfile);
-    setBudget(newProfile === "example" ? createFreshBudget("example") : loadBudget("user"));
+    setBudget(newProfile === "example" ? createFreshBudget("example") : loadUserBudget());
     window.location.hash = "home";
     window.scrollTo({ top: 0 });
   }

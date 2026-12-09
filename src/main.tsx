@@ -3,16 +3,20 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { AccountProvider } from "./state/AccountContext";
 import { BudgetProvider } from "./state/BudgetContext";
 import { FormProvider } from "./forms/FormContext";
 import "./index.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <BudgetProvider>
-      <FormProvider>
-        <App />
-      </FormProvider>
-    </BudgetProvider>
+    {/* AccountProvider: optional sign-in + cloud sync (hidden without keys) */}
+    <AccountProvider>
+      <BudgetProvider>
+        <FormProvider>
+          <App />
+        </FormProvider>
+      </BudgetProvider>
+    </AccountProvider>
   </StrictMode>,
 );

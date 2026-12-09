@@ -7,13 +7,18 @@
 import { STORAGE_KEYS } from "../config/defaults";
 import { asset } from "../lib/assets";
 import { loadBudget, readStorage } from "../lib/storage";
+import { useAccount } from "../state/AccountContext";
 import { useBudget } from "../state/BudgetContext";
+import { CloudIcon } from "./AccountButton";
 
 export default function WelcomeScreen() {
   const { enterProfile } = useBudget();
+  const account = useAccount();
 
   // If the new user already saved a budget, offer to continue it
-  const savedUser = readStorage(STORAGE_KEYS.user) ? loadBudget("user") : null;
+  // (when signed in, that's the account's budget)
+  const accountBudget = account.ready ? account.getAccountBudget() : null;
+  const savedUser = accountBudget ?? (readStorage(STORAGE_KEYS.user) ? loadBudget("user") : null);
   const savedName = savedUser?.settings.userName;
 
   let newUserTitle = "Start as a new user";
@@ -59,6 +64,28 @@ export default function WelcomeScreen() {
             <span className="welcome-option-cta">Let's begin →</span>
           </button>
         </div>
+
+        {/* Optional accounts (hidden when the Supabase keys are missing) */}
+        {account.enabled && (
+          <p className="welcome-account">
+            <CloudIcon />
+            {account.signedIn ? (
+              <span>
+                Signed in{account.email && <> as {account.email}</>}: your budget syncs.{" "}
+                <button type="button" className="link-button" onClick={() => account.openAccount()}>
+                  Account
+                </button>
+              </span>
+            ) : (
+              <span>
+                Have an account?{" "}
+                <button type="button" className="link-button" onClick={() => account.openAccount("signIn")}>
+                  Sign in to sync your budget
+                </button>
+              </span>
+            )}
+          </p>
+        )}
       </div>
     </section>
   );

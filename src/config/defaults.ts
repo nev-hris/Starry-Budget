@@ -21,7 +21,16 @@ export const STORAGE_KEYS = {
   user: "starryBudget.user", // the real "new user" budget
   activeProfile: "starryBudget.active", // which one is open ('example' / 'user'); empty = welcome page
   theme: "starryBudget.theme", // light / dark, shared by everything
+  // Only when signed in: this browser's copy of the account's budget
+  // (cleared on sign out). Guest data above is never mixed with it.
+  account: "starryBudget.account",
 } as const;
+
+// Cloud sync: wait this long after the last change before saving
+// (so typing doesn't send a save for every key press)
+export const SYNC_DELAY_MS = 1500;
+// When a save fails (offline), try again this often
+export const SYNC_RETRY_MS = 30000;
 
 
 export const OLDEST_BIRTH_YEAR = 1901; // first year in the birth-year wheel
