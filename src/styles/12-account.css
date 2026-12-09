@@ -1,0 +1,308 @@
+/* ---------- 12. ACCOUNTS + SYNC ----------
+   The little cloud button, the account pop-up and the
+   "which budget?" pop-up. Uses the same colour variables as the
+   rest of the app, so light and dark mode work on their own. */
+
+/* The cloud button and the "Hi …!" button stay side by side */
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cloud-icon {
+  width: 22px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.account-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 9px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--accent-blue);
+  background: var(--input-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 3px 10px rgba(70, 60, 140, 0.12);
+  cursor: pointer;
+  /* Same bouncy pop as the nav links */
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.account-button:hover {
+  transform: translateY(-2px) rotate(-4deg);
+}
+
+.account-button:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+[data-theme="dark"] .account-button {
+  color: var(--accent-dark);
+}
+
+/* The little dot on the cloud: its colour shows the sync state */
+.sync-dot {
+  position: absolute;
+  top: 3px;
+  left: 24px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--nav-bg);
+  background: transparent;
+}
+
+/* Guest: a tiny pink sparkle instead of a dot */
+.account-button.is-off .sync-dot {
+  width: auto;
+  height: auto;
+  border: none;
+  top: -4px;
+  left: auto;
+  right: -3px;
+  background: none;
+  color: var(--accent-pink);
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.account-button.is-off .sync-dot::before {
+  content: "✦";
+}
+
+.account-button.is-synced .sync-dot {
+  background: var(--positive);
+}
+
+.account-button.is-saving .sync-dot {
+  background: var(--accent-blue);
+  animation: sync-pulse 1s ease-in-out infinite;
+}
+
+.account-button.is-offline,
+.account-button.is-conflict {
+  color: var(--negative);
+  border-color: var(--negative);
+}
+
+.account-button.is-offline .sync-dot,
+.account-button.is-conflict .sync-dot {
+  background: var(--negative);
+}
+
+@keyframes sync-pulse {
+  50% {
+    transform: scale(1.5);
+    opacity: 0.5;
+  }
+}
+
+/* ---------- The pop-ups ---------- */
+.account-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* A soft pastel bubble around the cloud in the title */
+.account-title-cloud {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #ffffff;
+  background: linear-gradient(140deg, var(--accent-blue), var(--accent-pink));
+  box-shadow: 0 4px 12px var(--nav-glow);
+  animation: float-gently 4.5s ease-in-out infinite;
+}
+
+.account-intro,
+.account-note {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.account-intro {
+  font-size: 0.92rem;
+}
+
+.account-note {
+  font-size: 0.8rem;
+}
+
+.account-show-password {
+  font-size: 0.85rem;
+}
+
+.account-message {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--inner-bg);
+  border: 1px solid var(--card-border);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.account-message:empty {
+  display: none;
+}
+
+.account-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--inner-bg);
+  border: 1px solid var(--card-border);
+}
+
+.account-email {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere; /* long emails wrap instead of overflowing */
+}
+
+.account-status {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.account-status.is-synced {
+  color: var(--positive);
+}
+
+.account-status.is-offline,
+.account-status.is-conflict {
+  color: var(--negative);
+}
+
+.account-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+
+/* "Which budget?" pop-up */
+.sync-choice h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.sync-choice-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.budget-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--inner-bg);
+  border: 1px solid var(--card-border);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.sync-choice-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sync-choice-buttons .btn {
+  white-space: normal; /* long labels may wrap on phones */
+}
+
+/* Welcome page: one quiet line under the two options */
+.welcome-account {
+  margin: 22px 0 0;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.welcome-account .cloud-icon {
+  display: inline-block;
+  width: 20px;
+  margin-right: 6px;
+  vertical-align: -3px; /* sits on the same line as the text */
+  color: var(--accent-blue);
+}
+
+/* Medium-wide screens: the one-row top bar is nearly full, so the
+   "Not synced" word hides (the pink cloud and tooltip still show it) */
+@media (min-width: 1181px) and (max-width: 1400px) {
+  .account-button-word {
+    display: none;
+  }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  .account-button {
+    height: 32px;
+    min-width: 32px;
+    padding: 0 6px;
+  }
+
+  .account-button .cloud-icon {
+    width: 20px;
+  }
+
+  .sync-dot {
+    left: 20px;
+  }
+
+  /* The pop-up uses almost the whole width */
+  .account-modal {
+    width: calc(100vw - 20px);
+  }
+
+  .sync-choice-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Sign out / Sync now / Done fit on one row */
+  .account-modal .modal-actions {
+    gap: 6px;
+  }
+
+  .account-modal .modal-actions .btn {
+    padding: 7px 13px;
+  }
+
+  .welcome-account {
+    margin-top: 16px;
+    font-size: 0.85rem;
+  }
+}

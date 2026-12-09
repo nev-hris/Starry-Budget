@@ -6,6 +6,7 @@
    ========================================================= */
 
 import { useForms } from "../forms/useForms";
+import AccountButton from "./AccountButton";
 import { asset } from "../lib/assets";
 import { useOpenBudget } from "../state/BudgetContext";
 import type { CurrencyCode, PageName } from "../types";
@@ -72,11 +73,15 @@ export default function TopBar({ page }: { page: PageName }) {
           <option value="EUR">EUR</option>
           <option value="USD">USD</option>
         </select>
-        <button type="button" className="user-button" title="Your User" onClick={openUser}>
-          {/* A new user without a name is greeted with "Hi there!" */}
-          <span>Hi {budget.settings.userName || "there"}!</span>
-          <img className="avatar" src={asset("icon-login.png")} alt="" />
-        </button>
+        <div className="topbar-user">
+          {/* The little cloud: sign in / sync status (hidden without Supabase keys) */}
+          <AccountButton />
+          <button type="button" className="user-button" title="Your User" onClick={openUser}>
+            {/* A new user without a name is greeted with "Hi there!" */}
+            <span>Hi {budget.settings.userName || "there"}!</span>
+            <img className="avatar" src={asset("icon-login.png")} alt="" />
+          </button>
+        </div>
       </div>
     </header>
   );

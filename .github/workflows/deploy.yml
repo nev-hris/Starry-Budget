@@ -38,6 +38,12 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # Supabase keys for the optional accounts, read from the repo's secrets
+          # (GitHub → Settings → Secrets and variables → Actions).
+          # If they're missing, the site is built in guest mode only.
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
       - name: Set up Pages
         uses: actions/configure-pages@v6

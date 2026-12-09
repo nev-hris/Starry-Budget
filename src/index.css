@@ -36,6 +36,7 @@
 @import "./styles/09-welcome.css" layer(components);
 @import "./styles/10-year-wheel.css" layer(components);
 @import "./styles/11-responsive.css" layer(components);
+@import "./styles/12-account.css" layer(components); /* accounts + sync */
 
 /* ---------------------------------------------------------
    Your colours and font as Tailwind names.

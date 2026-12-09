@@ -29,19 +29,39 @@ export function writeStorage(key: string, value: string | null): void {
 export function loadBudget(profile: Profile): Budget {
   try {
     const saved = JSON.parse(readStorage(STORAGE_KEYS[profile]) as string);
-    if (saved && Array.isArray(saved.transactions)) {
-      const defaults = createFreshBudget(profile);
-      // Merge so newly added settings still get a default value
-      return {
-        ...defaults,
-        ...saved,
-        settings: { ...defaults.settings, ...saved.settings },
-      };
-    }
+    const budget = withDefaults(saved, profile);
+    if (budget) return budget;
   } catch (error) {
     console.warn("Saved data could not be read, starting fresh.", error);
   }
   return createFreshBudget(profile);
+}
+
+/** Checks that saved data looks like a budget and fills in any missing
+    settings (so newly added settings still get a default value).
+    Returns null if it isn't a budget. Also used for cloud data. */
+export function withDefaults(saved: unknown, profile: Profile = "user"): Budget | null {
+  const data = saved as Budget | null;
+  if (!data || !Array.isArray(data.transactions)) return null;
+  const defaults = createFreshBudget(profile);
+  return {
+    ...defaults,
+    ...data,
+    settings: { ...defaults.settings, ...data.settings },
+  };
+}
+
+/** true if the guest's own budget has anything in it worth keeping */
+export function hasGuestData(): boolean {
+  if (!readStorage(STORAGE_KEYS.user)) return false;
+  const budget = loadBudget("user");
+  return (
+    budget.settings.userName !== "" ||
+    budget.transactions.length > 0 ||
+    budget.accounts.length > 0 ||
+    budget.assets.length > 0 ||
+    budget.incomeHistory.length > 0
+  );
 }
 
 export function saveBudget(profile: Profile, budget: Budget): void {

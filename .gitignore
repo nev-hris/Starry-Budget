@@ -4,6 +4,11 @@ node_modules
 # Build output (recreated by `npm run build`)
 dist
 
+# Your Supabase keys (copy .env.example to .env and fill it in)
+.env
+.env.*
+!.env.example
+
 # Editor / OS files
 .DS_Store
 Thumbs.db
